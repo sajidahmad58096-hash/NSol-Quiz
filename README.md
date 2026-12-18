@@ -45,6 +45,16 @@ The local admin login defaults to `admin` / `admin`. Set `ADMIN_USER` and `ADMIN
 
 Local database files are written under `data/` and are excluded from Git.
 
+## Deploy to Vercel
+
+The Vercel build serves the static app from `public/` and routes `/api/*` to a Node.js function adapter that calls the shared Postgres API. Vercel deployment requires a Postgres database; local SQLite data does not transfer.
+
+1. Connect this GitHub repository to a Vercel project with the repository root as the project root. The checked-in `vercel.json` selects `public/` as the output and routes `/admin` to the portal.
+2. Create a Neon Postgres database (or attach a compatible Postgres integration) and set these Vercel environment variables for Production and Preview as needed:
+   - `DATABASE_URL` (or `POSTGRES_URL`): pooled Postgres connection string.
+   - `ADMIN_USER`: admin login name.
+   - `ADMIN_PASSWORD`: unique high-entropy password of at least 16 characters.
+3. Redeploy after saving environment variables. Verify `/api/health` returns `{"ok":true,"database":"postgres"}`, then sign in at `/admin`.
 ## Deploy to Netlify
 
 See [DEPLOY-NETLIFY.md](DEPLOY-NETLIFY.md) for full setup instructions. In summary:
@@ -59,11 +69,13 @@ Use a unique, high-entropy production admin password of at least 16 characters. 
 
 ```text
 public/                 Candidate portal, assessment runner, admin UI, and styles
-netlify/functions/      Serverless API and private assessment question bank
+api/                    Vercel Node.js adapter for the shared API
+netlify/functions/      Shared Postgres API and private assessment question bank
+vercel.json             Vercel static hosting, admin rewrite, and response headers
 server.ps1              Local API and static server backed by SQLite
 start.ps1               Starts the local server and opens the portal
 netlify.toml            Netlify build, function, redirects, and security headers
-DEPLOY-NETLIFY.md       Deployment setup
+DEPLOY-NETLIFY.md       Netlify deployment setup
 ```
 
 ## Security and usage notes
@@ -72,4 +84,6 @@ DEPLOY-NETLIFY.md       Deployment setup
 - Correct answers are not included in the public question feed.
 - Timed assessments require full-screen mode. Leaving the tab or exiting full screen discards the attempt and returns to intake. Choosing **End Assessment** submits saved answers and shows the score page; unanswered questions are scored as incorrect.
 - Review assessment questions and explanations against your internal policies and applicable local requirements before using results in hiring decisions.
+
+
 
