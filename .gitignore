@@ -1,0 +1,17 @@
+﻿# Local assessment database
+/data/*.sqlite
+/data/*.sqlite-shm
+/data/*.sqlite-wal
+
+# Browser profile and local runtime state
+/.edge-debug/
+/.netlify/
+/node_modules/
+
+# Secrets and local environment configuration
+.env
+.env.*
+!.env.example
+
+# Generated deployment bundle
+/DEPLOY-NETLIFY.zip
